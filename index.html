@@ -1,83 +1,34 @@
-const taskInput = document.getElementById("taskInput");
-const addBtn = document.getElementById("addBtn");
-const taskList = document.getElementById("taskList");
-const counter = document.getElementById("counter");
-const filterButtons = document.querySelectorAll(".filter");
 
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
-let currentFilter = "all";
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
 
-function save() {
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-}
+    <div class="container">
+        <h1>Task Manager</h1>
+        <p>Manage your daily tasks easily!</p>
 
-function render() {
-  taskList.innerHTML = "";
+        <div class="task-input">
+            <input type="text" id="taskInput" placeholder="Enter a new task">
+            <button id="addBtn">Add Task</button>
+        </div>
 
-  const visible = tasks.filter((t) => {
-    if (currentFilter === "active") return !t.done;
-    if (currentFilter === "done") return t.done;
-    return true;
-  });
+        <div class="filters">
+            <button class="filter" data-filter="all">All</button>
+            <button class="filter" data-filter="active">Active</button>
+            <button class="filter" data-filter="done">Done</button>
+        </div>
 
-  visible.forEach((task) => {
-    const li = document.createElement("li");
-    if (task.done) li.classList.add("done");
+        <h3 id="counter">0 Tasks</h3>
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.checked = task.done;
-    checkbox.addEventListener("change", () => toggleTask(task.id));
+        <ul id="taskList"></ul>
+    </div>
 
-    const span = document.createElement("span");
-    span.textContent = task.text;
-
-    const del = document.createElement("button");
-    del.textContent = "Delete";
-    del.className = "delete";
-    del.addEventListener("click", () => deleteTask(task.id));
-
-    li.append(checkbox, span, del);
-    taskList.appendChild(li);
-  });
-
-  const remaining = tasks.filter((t) => !t.done).length;
-  counter.textContent = `${remaining} task(s) remaining`;
-}
-
-function addTask() {
-  const text = taskInput.value.trim();
-  if (!text) return;
-  tasks.push({ id: Date.now(), text, done: false });
-  taskInput.value = "";
-  save();
-  render();
-}
-
-function toggleTask(id) {
-  tasks = tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
-  save();
-  render();
-}
-
-function deleteTask(id) {
-  tasks = tasks.filter((t) => t.id !== id);
-  save();
-  render();
-}
-
-addBtn.addEventListener("click", addTask);
-taskInput.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") addTask();
-});
-
-filterButtons.forEach((btn) => {
-  btn.addEventListener("click", () => {
-    filterButtons.forEach((b) => b.classList.remove("active"));
-    btn.classList.add("active");
-    currentFilter = btn.dataset.filter;
-    render();
-  });
-});
-
-render();
+</body>
+</html>
